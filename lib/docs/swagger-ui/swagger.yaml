@@ -59017,6 +59017,1025 @@ paths:
                         }
       tags:
         - Query
+  /ixo/names/v1beta1/names/{namespace}:
+    get:
+      summary: NamesByNamespace lists records under a namespace (paginated).
+      operationId: NamesByNamespace
+      responses:
+        '200':
+          description: A successful response.
+          schema:
+            type: object
+            properties:
+              records:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    namespace:
+                      type: string
+                      description: namespace is the Namespace.name this record belongs to.
+                    normalized_name:
+                      type: string
+                      description: >-
+                        normalized_name is the canonical form used for
+                        uniqueness (trimmed,
+
+                        lowercased ASCII).
+                    display_name:
+                      type: string
+                      description: >-
+                        display_name is the original name as supplied by the
+                        registrant, preserving
+
+                        case for presentation.
+                    owner_did:
+                      type: string
+                      description: >-
+                        owner_did is the DID that controls this name. Resolution
+                        returns this DID.
+                    verified:
+                      type: boolean
+                      description: >-
+                        verified is true if this name was attested to by a
+                        registrar/oracle (e.g.
+
+                        proof of an off-chain identity such as Twitter or KYC).
+                    valid_until:
+                      type: string
+                      format: int64
+                      description: >-
+                        valid_until is a unix timestamp; 0 means no expiry.
+                        Reserved for future
+
+                        renewal flow.
+                    status:
+                      description: >-
+                        status is the lifecycle state of the record. Resolution
+                        should treat
+
+                        anything other than NAME_STATUS_ACTIVE as not-found.
+                      type: string
+                      enum:
+                        - NAME_STATUS_UNSPECIFIED
+                        - NAME_STATUS_ACTIVE
+                        - NAME_STATUS_SUSPENDED
+                        - NAME_STATUS_REVOKED
+                        - NAME_STATUS_TOMBSTONED
+                      default: NAME_STATUS_UNSPECIFIED
+                    verified_by:
+                      type: string
+                      description: >-
+                        verified_by is the DID or address of the
+                        registrar/oracle that attested
+
+                        this record, if any.
+                    evidence_hash:
+                      type: string
+                      description: >-
+                        evidence_hash is an optional content hash of off-chain
+                        attestation
+
+                        evidence (e.g. a signed JWT or VC).
+                    source:
+                      type: string
+                      description: >-
+                        source is a free-form tag describing where the
+                        verification came from
+
+                        (e.g. "workos", "ussd", "import", "manual").
+                    created_at:
+                      type: string
+                      format: int64
+                      description: >-
+                        created_at is the unix timestamp the record was first
+                        written.
+                    updated_at:
+                      type: string
+                      format: int64
+                      description: updated_at is the unix timestamp of the last write.
+                  description: >-
+                    NameRecord is a registered name bound to a DID. The
+                    uniqueness key for a
+
+                    NameRecord is (namespace, normalized_name).
+              pagination:
+                type: object
+                properties:
+                  next_key:
+                    type: string
+                    format: byte
+                    description: |-
+                      next_key is the key to be passed to PageRequest.key to
+                      query the next page most efficiently. It will be empty if
+                      there are no more results.
+                  total:
+                    type: string
+                    format: uint64
+                    title: >-
+                      total is total number of results available if
+                      PageRequest.count_total
+
+                      was set, its value is undefined otherwise
+                description: >-
+                  PageResponse is to be embedded in gRPC response messages where
+                  the
+
+                  corresponding request message has used PageRequest.
+
+                   message SomeResponse {
+                           repeated Bar results = 1;
+                           PageResponse page = 2;
+                   }
+        default:
+          description: An unexpected error response.
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              code:
+                type: integer
+                format: int32
+              message:
+                type: string
+              details:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    type_url:
+                      type: string
+                    value:
+                      type: string
+                      format: byte
+      parameters:
+        - name: namespace
+          in: path
+          required: true
+          type: string
+        - name: pagination.key
+          description: |-
+            key is a value returned in PageResponse.next_key to begin
+            querying the next page most efficiently. Only one of offset or key
+            should be set.
+          in: query
+          required: false
+          type: string
+          format: byte
+        - name: pagination.offset
+          description: >-
+            offset is a numeric offset that can be used when key is unavailable.
+
+            It is less efficient than using key. Only one of offset or key
+            should
+
+            be set.
+          in: query
+          required: false
+          type: string
+          format: uint64
+        - name: pagination.limit
+          description: >-
+            limit is the total number of results to be returned in the result
+            page.
+
+            If left empty it will default to a value to be set by each app.
+          in: query
+          required: false
+          type: string
+          format: uint64
+        - name: pagination.count_total
+          description: >-
+            count_total is set to true  to indicate that the result set should
+            include
+
+            a count of the total number of items available for pagination in
+            UIs.
+
+            count_total is only respected when offset is used. It is ignored
+            when key
+
+            is set.
+          in: query
+          required: false
+          type: boolean
+        - name: pagination.reverse
+          description: >-
+            reverse is set to true if results are to be returned in the
+            descending order.
+
+
+            Since: cosmos-sdk 0.43
+          in: query
+          required: false
+          type: boolean
+      tags:
+        - Query
+  /ixo/names/v1beta1/names/{namespace}/{normalized_name}:
+    get:
+      summary: |-
+        GetName returns a NameRecord regardless of status. Useful for moderation
+        and audit tools.
+      operationId: GetName
+      responses:
+        '200':
+          description: A successful response.
+          schema:
+            type: object
+            properties:
+              record:
+                type: object
+                properties:
+                  namespace:
+                    type: string
+                    description: namespace is the Namespace.name this record belongs to.
+                  normalized_name:
+                    type: string
+                    description: >-
+                      normalized_name is the canonical form used for uniqueness
+                      (trimmed,
+
+                      lowercased ASCII).
+                  display_name:
+                    type: string
+                    description: >-
+                      display_name is the original name as supplied by the
+                      registrant, preserving
+
+                      case for presentation.
+                  owner_did:
+                    type: string
+                    description: >-
+                      owner_did is the DID that controls this name. Resolution
+                      returns this DID.
+                  verified:
+                    type: boolean
+                    description: >-
+                      verified is true if this name was attested to by a
+                      registrar/oracle (e.g.
+
+                      proof of an off-chain identity such as Twitter or KYC).
+                  valid_until:
+                    type: string
+                    format: int64
+                    description: >-
+                      valid_until is a unix timestamp; 0 means no expiry.
+                      Reserved for future
+
+                      renewal flow.
+                  status:
+                    description: >-
+                      status is the lifecycle state of the record. Resolution
+                      should treat
+
+                      anything other than NAME_STATUS_ACTIVE as not-found.
+                    type: string
+                    enum:
+                      - NAME_STATUS_UNSPECIFIED
+                      - NAME_STATUS_ACTIVE
+                      - NAME_STATUS_SUSPENDED
+                      - NAME_STATUS_REVOKED
+                      - NAME_STATUS_TOMBSTONED
+                    default: NAME_STATUS_UNSPECIFIED
+                  verified_by:
+                    type: string
+                    description: >-
+                      verified_by is the DID or address of the registrar/oracle
+                      that attested
+
+                      this record, if any.
+                  evidence_hash:
+                    type: string
+                    description: >-
+                      evidence_hash is an optional content hash of off-chain
+                      attestation
+
+                      evidence (e.g. a signed JWT or VC).
+                  source:
+                    type: string
+                    description: >-
+                      source is a free-form tag describing where the
+                      verification came from
+
+                      (e.g. "workos", "ussd", "import", "manual").
+                  created_at:
+                    type: string
+                    format: int64
+                    description: >-
+                      created_at is the unix timestamp the record was first
+                      written.
+                  updated_at:
+                    type: string
+                    format: int64
+                    description: updated_at is the unix timestamp of the last write.
+                description: >-
+                  NameRecord is a registered name bound to a DID. The uniqueness
+                  key for a
+
+                  NameRecord is (namespace, normalized_name).
+        default:
+          description: An unexpected error response.
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              code:
+                type: integer
+                format: int32
+              message:
+                type: string
+              details:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    type_url:
+                      type: string
+                    value:
+                      type: string
+                      format: byte
+      parameters:
+        - name: namespace
+          in: path
+          required: true
+          type: string
+        - name: normalized_name
+          in: path
+          required: true
+          type: string
+      tags:
+        - Query
+  /ixo/names/v1beta1/namespaces:
+    get:
+      summary: Namespaces returns all namespaces.
+      operationId: Namespaces
+      responses:
+        '200':
+          description: A successful response.
+          schema:
+            type: object
+            properties:
+              namespaces:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      description: >-
+                        name is the namespace identifier and the uniqueness
+                        scope for names
+
+                        registered under it. Lowercase ASCII recommended.
+                    description:
+                      type: string
+                      description: >-
+                        description is a human-readable summary of the
+                        namespace.
+                    registrar_accounts:
+                      type: array
+                      items:
+                        type: string
+                      description: >-
+                        registrar_accounts is the list of bech32 account
+                        addresses authorised to
+
+                        register or moderate names in this namespace on behalf
+                        of users.
+                    allow_self_register:
+                      type: boolean
+                      description: >-
+                        allow_self_register: when true, users can register their
+                        own names by
+
+                        signing MsgRegisterName. When false, only registrars can
+                        register.
+                    allow_registrar_override:
+                      type: boolean
+                      description: >-
+                        allow_registrar_override: when true, registrars can
+                        update or transfer
+
+                        names regardless of the current owner (used for
+                        moderation or assisted
+
+                        flows). When false, only the owning DID can
+                        transfer/update.
+                    min_length:
+                      type: integer
+                      format: int64
+                      description: >-
+                        min_length is the minimum allowed length of the
+                        normalized name.
+                    max_length:
+                      type: integer
+                      format: int64
+                      description: >-
+                        max_length is the maximum allowed length of the
+                        normalized name. Must be
+
+                        greater than zero.
+                    regex:
+                      type: string
+                      description: >-
+                        regex is an additional ASCII-only character pattern that
+                        the normalized
+
+                        name must match. Empty string means no extra check on
+                        top of the default.
+                    allow_expiry:
+                      type: boolean
+                      description: >-
+                        allow_expiry: when true, NameRecords in this namespace
+                        may have a non-zero
+
+                        valid_until. Reserved for a future renewal flow.
+                  description: >-
+                    Namespace defines a governed bucket of names (e.g. "yoid",
+                    "twitter").
+
+                    Created and updated only via governance.
+              pagination:
+                type: object
+                properties:
+                  next_key:
+                    type: string
+                    format: byte
+                    description: |-
+                      next_key is the key to be passed to PageRequest.key to
+                      query the next page most efficiently. It will be empty if
+                      there are no more results.
+                  total:
+                    type: string
+                    format: uint64
+                    title: >-
+                      total is total number of results available if
+                      PageRequest.count_total
+
+                      was set, its value is undefined otherwise
+                description: >-
+                  PageResponse is to be embedded in gRPC response messages where
+                  the
+
+                  corresponding request message has used PageRequest.
+
+                   message SomeResponse {
+                           repeated Bar results = 1;
+                           PageResponse page = 2;
+                   }
+        default:
+          description: An unexpected error response.
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              code:
+                type: integer
+                format: int32
+              message:
+                type: string
+              details:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    type_url:
+                      type: string
+                    value:
+                      type: string
+                      format: byte
+      parameters:
+        - name: pagination.key
+          description: |-
+            key is a value returned in PageResponse.next_key to begin
+            querying the next page most efficiently. Only one of offset or key
+            should be set.
+          in: query
+          required: false
+          type: string
+          format: byte
+        - name: pagination.offset
+          description: >-
+            offset is a numeric offset that can be used when key is unavailable.
+
+            It is less efficient than using key. Only one of offset or key
+            should
+
+            be set.
+          in: query
+          required: false
+          type: string
+          format: uint64
+        - name: pagination.limit
+          description: >-
+            limit is the total number of results to be returned in the result
+            page.
+
+            If left empty it will default to a value to be set by each app.
+          in: query
+          required: false
+          type: string
+          format: uint64
+        - name: pagination.count_total
+          description: >-
+            count_total is set to true  to indicate that the result set should
+            include
+
+            a count of the total number of items available for pagination in
+            UIs.
+
+            count_total is only respected when offset is used. It is ignored
+            when key
+
+            is set.
+          in: query
+          required: false
+          type: boolean
+        - name: pagination.reverse
+          description: >-
+            reverse is set to true if results are to be returned in the
+            descending order.
+
+
+            Since: cosmos-sdk 0.43
+          in: query
+          required: false
+          type: boolean
+      tags:
+        - Query
+  /ixo/names/v1beta1/namespaces/{name}:
+    get:
+      summary: Namespace returns a single namespace by its name.
+      operationId: Namespace
+      responses:
+        '200':
+          description: A successful response.
+          schema:
+            type: object
+            properties:
+              namespace:
+                type: object
+                properties:
+                  name:
+                    type: string
+                    description: >-
+                      name is the namespace identifier and the uniqueness scope
+                      for names
+
+                      registered under it. Lowercase ASCII recommended.
+                  description:
+                    type: string
+                    description: description is a human-readable summary of the namespace.
+                  registrar_accounts:
+                    type: array
+                    items:
+                      type: string
+                    description: >-
+                      registrar_accounts is the list of bech32 account addresses
+                      authorised to
+
+                      register or moderate names in this namespace on behalf of
+                      users.
+                  allow_self_register:
+                    type: boolean
+                    description: >-
+                      allow_self_register: when true, users can register their
+                      own names by
+
+                      signing MsgRegisterName. When false, only registrars can
+                      register.
+                  allow_registrar_override:
+                    type: boolean
+                    description: >-
+                      allow_registrar_override: when true, registrars can update
+                      or transfer
+
+                      names regardless of the current owner (used for moderation
+                      or assisted
+
+                      flows). When false, only the owning DID can
+                      transfer/update.
+                  min_length:
+                    type: integer
+                    format: int64
+                    description: >-
+                      min_length is the minimum allowed length of the normalized
+                      name.
+                  max_length:
+                    type: integer
+                    format: int64
+                    description: >-
+                      max_length is the maximum allowed length of the normalized
+                      name. Must be
+
+                      greater than zero.
+                  regex:
+                    type: string
+                    description: >-
+                      regex is an additional ASCII-only character pattern that
+                      the normalized
+
+                      name must match. Empty string means no extra check on top
+                      of the default.
+                  allow_expiry:
+                    type: boolean
+                    description: >-
+                      allow_expiry: when true, NameRecords in this namespace may
+                      have a non-zero
+
+                      valid_until. Reserved for a future renewal flow.
+                description: >-
+                  Namespace defines a governed bucket of names (e.g. "yoid",
+                  "twitter").
+
+                  Created and updated only via governance.
+        default:
+          description: An unexpected error response.
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              code:
+                type: integer
+                format: int32
+              message:
+                type: string
+              details:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    type_url:
+                      type: string
+                    value:
+                      type: string
+                      format: byte
+      parameters:
+        - name: name
+          in: path
+          required: true
+          type: string
+      tags:
+        - Query
+  /ixo/names/v1beta1/owner/{owner_did}:
+    get:
+      summary: NamesByOwner lists every name owned by a DID across all namespaces.
+      operationId: NamesByOwner
+      responses:
+        '200':
+          description: A successful response.
+          schema:
+            type: object
+            properties:
+              records:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    namespace:
+                      type: string
+                      description: namespace is the Namespace.name this record belongs to.
+                    normalized_name:
+                      type: string
+                      description: >-
+                        normalized_name is the canonical form used for
+                        uniqueness (trimmed,
+
+                        lowercased ASCII).
+                    display_name:
+                      type: string
+                      description: >-
+                        display_name is the original name as supplied by the
+                        registrant, preserving
+
+                        case for presentation.
+                    owner_did:
+                      type: string
+                      description: >-
+                        owner_did is the DID that controls this name. Resolution
+                        returns this DID.
+                    verified:
+                      type: boolean
+                      description: >-
+                        verified is true if this name was attested to by a
+                        registrar/oracle (e.g.
+
+                        proof of an off-chain identity such as Twitter or KYC).
+                    valid_until:
+                      type: string
+                      format: int64
+                      description: >-
+                        valid_until is a unix timestamp; 0 means no expiry.
+                        Reserved for future
+
+                        renewal flow.
+                    status:
+                      description: >-
+                        status is the lifecycle state of the record. Resolution
+                        should treat
+
+                        anything other than NAME_STATUS_ACTIVE as not-found.
+                      type: string
+                      enum:
+                        - NAME_STATUS_UNSPECIFIED
+                        - NAME_STATUS_ACTIVE
+                        - NAME_STATUS_SUSPENDED
+                        - NAME_STATUS_REVOKED
+                        - NAME_STATUS_TOMBSTONED
+                      default: NAME_STATUS_UNSPECIFIED
+                    verified_by:
+                      type: string
+                      description: >-
+                        verified_by is the DID or address of the
+                        registrar/oracle that attested
+
+                        this record, if any.
+                    evidence_hash:
+                      type: string
+                      description: >-
+                        evidence_hash is an optional content hash of off-chain
+                        attestation
+
+                        evidence (e.g. a signed JWT or VC).
+                    source:
+                      type: string
+                      description: >-
+                        source is a free-form tag describing where the
+                        verification came from
+
+                        (e.g. "workos", "ussd", "import", "manual").
+                    created_at:
+                      type: string
+                      format: int64
+                      description: >-
+                        created_at is the unix timestamp the record was first
+                        written.
+                    updated_at:
+                      type: string
+                      format: int64
+                      description: updated_at is the unix timestamp of the last write.
+                  description: >-
+                    NameRecord is a registered name bound to a DID. The
+                    uniqueness key for a
+
+                    NameRecord is (namespace, normalized_name).
+              pagination:
+                type: object
+                properties:
+                  next_key:
+                    type: string
+                    format: byte
+                    description: |-
+                      next_key is the key to be passed to PageRequest.key to
+                      query the next page most efficiently. It will be empty if
+                      there are no more results.
+                  total:
+                    type: string
+                    format: uint64
+                    title: >-
+                      total is total number of results available if
+                      PageRequest.count_total
+
+                      was set, its value is undefined otherwise
+                description: >-
+                  PageResponse is to be embedded in gRPC response messages where
+                  the
+
+                  corresponding request message has used PageRequest.
+
+                   message SomeResponse {
+                           repeated Bar results = 1;
+                           PageResponse page = 2;
+                   }
+        default:
+          description: An unexpected error response.
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              code:
+                type: integer
+                format: int32
+              message:
+                type: string
+              details:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    type_url:
+                      type: string
+                    value:
+                      type: string
+                      format: byte
+      parameters:
+        - name: owner_did
+          in: path
+          required: true
+          type: string
+        - name: pagination.key
+          description: |-
+            key is a value returned in PageResponse.next_key to begin
+            querying the next page most efficiently. Only one of offset or key
+            should be set.
+          in: query
+          required: false
+          type: string
+          format: byte
+        - name: pagination.offset
+          description: >-
+            offset is a numeric offset that can be used when key is unavailable.
+
+            It is less efficient than using key. Only one of offset or key
+            should
+
+            be set.
+          in: query
+          required: false
+          type: string
+          format: uint64
+        - name: pagination.limit
+          description: >-
+            limit is the total number of results to be returned in the result
+            page.
+
+            If left empty it will default to a value to be set by each app.
+          in: query
+          required: false
+          type: string
+          format: uint64
+        - name: pagination.count_total
+          description: >-
+            count_total is set to true  to indicate that the result set should
+            include
+
+            a count of the total number of items available for pagination in
+            UIs.
+
+            count_total is only respected when offset is used. It is ignored
+            when key
+
+            is set.
+          in: query
+          required: false
+          type: boolean
+        - name: pagination.reverse
+          description: >-
+            reverse is set to true if results are to be returned in the
+            descending order.
+
+
+            Since: cosmos-sdk 0.43
+          in: query
+          required: false
+          type: boolean
+      tags:
+        - Query
+  /ixo/names/v1beta1/resolve/{namespace}/{name}:
+    get:
+      summary: >-
+        ResolveName returns the active NameRecord for (namespace, name). The
+        name
+
+        is normalized server-side before lookup. Returns not-found if the record
+
+        is missing or its status is not ACTIVE.
+      operationId: ResolveName
+      responses:
+        '200':
+          description: A successful response.
+          schema:
+            type: object
+            properties:
+              record:
+                type: object
+                properties:
+                  namespace:
+                    type: string
+                    description: namespace is the Namespace.name this record belongs to.
+                  normalized_name:
+                    type: string
+                    description: >-
+                      normalized_name is the canonical form used for uniqueness
+                      (trimmed,
+
+                      lowercased ASCII).
+                  display_name:
+                    type: string
+                    description: >-
+                      display_name is the original name as supplied by the
+                      registrant, preserving
+
+                      case for presentation.
+                  owner_did:
+                    type: string
+                    description: >-
+                      owner_did is the DID that controls this name. Resolution
+                      returns this DID.
+                  verified:
+                    type: boolean
+                    description: >-
+                      verified is true if this name was attested to by a
+                      registrar/oracle (e.g.
+
+                      proof of an off-chain identity such as Twitter or KYC).
+                  valid_until:
+                    type: string
+                    format: int64
+                    description: >-
+                      valid_until is a unix timestamp; 0 means no expiry.
+                      Reserved for future
+
+                      renewal flow.
+                  status:
+                    description: >-
+                      status is the lifecycle state of the record. Resolution
+                      should treat
+
+                      anything other than NAME_STATUS_ACTIVE as not-found.
+                    type: string
+                    enum:
+                      - NAME_STATUS_UNSPECIFIED
+                      - NAME_STATUS_ACTIVE
+                      - NAME_STATUS_SUSPENDED
+                      - NAME_STATUS_REVOKED
+                      - NAME_STATUS_TOMBSTONED
+                    default: NAME_STATUS_UNSPECIFIED
+                  verified_by:
+                    type: string
+                    description: >-
+                      verified_by is the DID or address of the registrar/oracle
+                      that attested
+
+                      this record, if any.
+                  evidence_hash:
+                    type: string
+                    description: >-
+                      evidence_hash is an optional content hash of off-chain
+                      attestation
+
+                      evidence (e.g. a signed JWT or VC).
+                  source:
+                    type: string
+                    description: >-
+                      source is a free-form tag describing where the
+                      verification came from
+
+                      (e.g. "workos", "ussd", "import", "manual").
+                  created_at:
+                    type: string
+                    format: int64
+                    description: >-
+                      created_at is the unix timestamp the record was first
+                      written.
+                  updated_at:
+                    type: string
+                    format: int64
+                    description: updated_at is the unix timestamp of the last write.
+                description: >-
+                  NameRecord is a registered name bound to a DID. The uniqueness
+                  key for a
+
+                  NameRecord is (namespace, normalized_name).
+        default:
+          description: An unexpected error response.
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              code:
+                type: integer
+                format: int32
+              message:
+                type: string
+              details:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    type_url:
+                      type: string
+                    value:
+                      type: string
+                      format: byte
+      parameters:
+        - name: namespace
+          in: path
+          required: true
+          type: string
+        - name: name
+          description: name is normalized server-side; callers may pass the display form.
+          in: path
+          required: true
+          type: string
+      tags:
+        - Query
   /ixo/smartaccount/authenticator/{account}/{authenticator_id}:
     get:
       operationId: GetAuthenticator
@@ -102027,6 +103046,758 @@ definitions:
       WeightedAddress represents an address with a weight assigned to it.
       The weight is used to determine the proportion of the total minted
       tokens to be minted to the address.
+  ixo.names.v1beta1.NameRecord:
+    type: object
+    properties:
+      namespace:
+        type: string
+        description: namespace is the Namespace.name this record belongs to.
+      normalized_name:
+        type: string
+        description: |-
+          normalized_name is the canonical form used for uniqueness (trimmed,
+          lowercased ASCII).
+      display_name:
+        type: string
+        description: >-
+          display_name is the original name as supplied by the registrant,
+          preserving
+
+          case for presentation.
+      owner_did:
+        type: string
+        description: >-
+          owner_did is the DID that controls this name. Resolution returns this
+          DID.
+      verified:
+        type: boolean
+        description: >-
+          verified is true if this name was attested to by a registrar/oracle
+          (e.g.
+
+          proof of an off-chain identity such as Twitter or KYC).
+      valid_until:
+        type: string
+        format: int64
+        description: >-
+          valid_until is a unix timestamp; 0 means no expiry. Reserved for
+          future
+
+          renewal flow.
+      status:
+        description: |-
+          status is the lifecycle state of the record. Resolution should treat
+          anything other than NAME_STATUS_ACTIVE as not-found.
+        type: string
+        enum:
+          - NAME_STATUS_UNSPECIFIED
+          - NAME_STATUS_ACTIVE
+          - NAME_STATUS_SUSPENDED
+          - NAME_STATUS_REVOKED
+          - NAME_STATUS_TOMBSTONED
+        default: NAME_STATUS_UNSPECIFIED
+      verified_by:
+        type: string
+        description: >-
+          verified_by is the DID or address of the registrar/oracle that
+          attested
+
+          this record, if any.
+      evidence_hash:
+        type: string
+        description: |-
+          evidence_hash is an optional content hash of off-chain attestation
+          evidence (e.g. a signed JWT or VC).
+      source:
+        type: string
+        description: |-
+          source is a free-form tag describing where the verification came from
+          (e.g. "workos", "ussd", "import", "manual").
+      created_at:
+        type: string
+        format: int64
+        description: created_at is the unix timestamp the record was first written.
+      updated_at:
+        type: string
+        format: int64
+        description: updated_at is the unix timestamp of the last write.
+    description: |-
+      NameRecord is a registered name bound to a DID. The uniqueness key for a
+      NameRecord is (namespace, normalized_name).
+  ixo.names.v1beta1.NameStatus:
+    type: string
+    enum:
+      - NAME_STATUS_UNSPECIFIED
+      - NAME_STATUS_ACTIVE
+      - NAME_STATUS_SUSPENDED
+      - NAME_STATUS_REVOKED
+      - NAME_STATUS_TOMBSTONED
+    default: NAME_STATUS_UNSPECIFIED
+    description: |-
+      NameStatus represents the lifecycle state of a NameRecord. Names are never
+      hard-deleted; status transitions are used instead so audit history is
+      preserved.
+
+       - NAME_STATUS_UNSPECIFIED: NAME_STATUS_UNSPECIFIED is the zero value and must not be persisted.
+       - NAME_STATUS_ACTIVE: NAME_STATUS_ACTIVE: the normal resolvable state.
+       - NAME_STATUS_SUSPENDED: NAME_STATUS_SUSPENDED: hidden from resolution, can be restored by
+      registrar.
+       - NAME_STATUS_REVOKED: NAME_STATUS_REVOKED: terminally taken down, cannot be re-used by the same
+      owner.
+       - NAME_STATUS_TOMBSTONED: NAME_STATUS_TOMBSTONED: registrar-level take-down for policy/legal reasons;
+      the (namespace, normalized_name) tuple is permanently burned.
+  ixo.names.v1beta1.Namespace:
+    type: object
+    properties:
+      name:
+        type: string
+        description: |-
+          name is the namespace identifier and the uniqueness scope for names
+          registered under it. Lowercase ASCII recommended.
+      description:
+        type: string
+        description: description is a human-readable summary of the namespace.
+      registrar_accounts:
+        type: array
+        items:
+          type: string
+        description: >-
+          registrar_accounts is the list of bech32 account addresses authorised
+          to
+
+          register or moderate names in this namespace on behalf of users.
+      allow_self_register:
+        type: boolean
+        description: |-
+          allow_self_register: when true, users can register their own names by
+          signing MsgRegisterName. When false, only registrars can register.
+      allow_registrar_override:
+        type: boolean
+        description: |-
+          allow_registrar_override: when true, registrars can update or transfer
+          names regardless of the current owner (used for moderation or assisted
+          flows). When false, only the owning DID can transfer/update.
+      min_length:
+        type: integer
+        format: int64
+        description: min_length is the minimum allowed length of the normalized name.
+      max_length:
+        type: integer
+        format: int64
+        description: >-
+          max_length is the maximum allowed length of the normalized name. Must
+          be
+
+          greater than zero.
+      regex:
+        type: string
+        description: >-
+          regex is an additional ASCII-only character pattern that the
+          normalized
+
+          name must match. Empty string means no extra check on top of the
+          default.
+      allow_expiry:
+        type: boolean
+        description: >-
+          allow_expiry: when true, NameRecords in this namespace may have a
+          non-zero
+
+          valid_until. Reserved for a future renewal flow.
+    description: |-
+      Namespace defines a governed bucket of names (e.g. "yoid", "twitter").
+      Created and updated only via governance.
+  ixo.names.v1beta1.QueryGetNameResponse:
+    type: object
+    properties:
+      record:
+        type: object
+        properties:
+          namespace:
+            type: string
+            description: namespace is the Namespace.name this record belongs to.
+          normalized_name:
+            type: string
+            description: >-
+              normalized_name is the canonical form used for uniqueness
+              (trimmed,
+
+              lowercased ASCII).
+          display_name:
+            type: string
+            description: >-
+              display_name is the original name as supplied by the registrant,
+              preserving
+
+              case for presentation.
+          owner_did:
+            type: string
+            description: >-
+              owner_did is the DID that controls this name. Resolution returns
+              this DID.
+          verified:
+            type: boolean
+            description: >-
+              verified is true if this name was attested to by a
+              registrar/oracle (e.g.
+
+              proof of an off-chain identity such as Twitter or KYC).
+          valid_until:
+            type: string
+            format: int64
+            description: >-
+              valid_until is a unix timestamp; 0 means no expiry. Reserved for
+              future
+
+              renewal flow.
+          status:
+            description: >-
+              status is the lifecycle state of the record. Resolution should
+              treat
+
+              anything other than NAME_STATUS_ACTIVE as not-found.
+            type: string
+            enum:
+              - NAME_STATUS_UNSPECIFIED
+              - NAME_STATUS_ACTIVE
+              - NAME_STATUS_SUSPENDED
+              - NAME_STATUS_REVOKED
+              - NAME_STATUS_TOMBSTONED
+            default: NAME_STATUS_UNSPECIFIED
+          verified_by:
+            type: string
+            description: >-
+              verified_by is the DID or address of the registrar/oracle that
+              attested
+
+              this record, if any.
+          evidence_hash:
+            type: string
+            description: |-
+              evidence_hash is an optional content hash of off-chain attestation
+              evidence (e.g. a signed JWT or VC).
+          source:
+            type: string
+            description: >-
+              source is a free-form tag describing where the verification came
+              from
+
+              (e.g. "workos", "ussd", "import", "manual").
+          created_at:
+            type: string
+            format: int64
+            description: created_at is the unix timestamp the record was first written.
+          updated_at:
+            type: string
+            format: int64
+            description: updated_at is the unix timestamp of the last write.
+        description: >-
+          NameRecord is a registered name bound to a DID. The uniqueness key for
+          a
+
+          NameRecord is (namespace, normalized_name).
+  ixo.names.v1beta1.QueryNamesByNamespaceResponse:
+    type: object
+    properties:
+      records:
+        type: array
+        items:
+          type: object
+          properties:
+            namespace:
+              type: string
+              description: namespace is the Namespace.name this record belongs to.
+            normalized_name:
+              type: string
+              description: >-
+                normalized_name is the canonical form used for uniqueness
+                (trimmed,
+
+                lowercased ASCII).
+            display_name:
+              type: string
+              description: >-
+                display_name is the original name as supplied by the registrant,
+                preserving
+
+                case for presentation.
+            owner_did:
+              type: string
+              description: >-
+                owner_did is the DID that controls this name. Resolution returns
+                this DID.
+            verified:
+              type: boolean
+              description: >-
+                verified is true if this name was attested to by a
+                registrar/oracle (e.g.
+
+                proof of an off-chain identity such as Twitter or KYC).
+            valid_until:
+              type: string
+              format: int64
+              description: >-
+                valid_until is a unix timestamp; 0 means no expiry. Reserved for
+                future
+
+                renewal flow.
+            status:
+              description: >-
+                status is the lifecycle state of the record. Resolution should
+                treat
+
+                anything other than NAME_STATUS_ACTIVE as not-found.
+              type: string
+              enum:
+                - NAME_STATUS_UNSPECIFIED
+                - NAME_STATUS_ACTIVE
+                - NAME_STATUS_SUSPENDED
+                - NAME_STATUS_REVOKED
+                - NAME_STATUS_TOMBSTONED
+              default: NAME_STATUS_UNSPECIFIED
+            verified_by:
+              type: string
+              description: >-
+                verified_by is the DID or address of the registrar/oracle that
+                attested
+
+                this record, if any.
+            evidence_hash:
+              type: string
+              description: >-
+                evidence_hash is an optional content hash of off-chain
+                attestation
+
+                evidence (e.g. a signed JWT or VC).
+            source:
+              type: string
+              description: >-
+                source is a free-form tag describing where the verification came
+                from
+
+                (e.g. "workos", "ussd", "import", "manual").
+            created_at:
+              type: string
+              format: int64
+              description: created_at is the unix timestamp the record was first written.
+            updated_at:
+              type: string
+              format: int64
+              description: updated_at is the unix timestamp of the last write.
+          description: >-
+            NameRecord is a registered name bound to a DID. The uniqueness key
+            for a
+
+            NameRecord is (namespace, normalized_name).
+      pagination:
+        type: object
+        properties:
+          next_key:
+            type: string
+            format: byte
+            description: |-
+              next_key is the key to be passed to PageRequest.key to
+              query the next page most efficiently. It will be empty if
+              there are no more results.
+          total:
+            type: string
+            format: uint64
+            title: >-
+              total is total number of results available if
+              PageRequest.count_total
+
+              was set, its value is undefined otherwise
+        description: |-
+          PageResponse is to be embedded in gRPC response messages where the
+          corresponding request message has used PageRequest.
+
+           message SomeResponse {
+                   repeated Bar results = 1;
+                   PageResponse page = 2;
+           }
+  ixo.names.v1beta1.QueryNamesByOwnerResponse:
+    type: object
+    properties:
+      records:
+        type: array
+        items:
+          type: object
+          properties:
+            namespace:
+              type: string
+              description: namespace is the Namespace.name this record belongs to.
+            normalized_name:
+              type: string
+              description: >-
+                normalized_name is the canonical form used for uniqueness
+                (trimmed,
+
+                lowercased ASCII).
+            display_name:
+              type: string
+              description: >-
+                display_name is the original name as supplied by the registrant,
+                preserving
+
+                case for presentation.
+            owner_did:
+              type: string
+              description: >-
+                owner_did is the DID that controls this name. Resolution returns
+                this DID.
+            verified:
+              type: boolean
+              description: >-
+                verified is true if this name was attested to by a
+                registrar/oracle (e.g.
+
+                proof of an off-chain identity such as Twitter or KYC).
+            valid_until:
+              type: string
+              format: int64
+              description: >-
+                valid_until is a unix timestamp; 0 means no expiry. Reserved for
+                future
+
+                renewal flow.
+            status:
+              description: >-
+                status is the lifecycle state of the record. Resolution should
+                treat
+
+                anything other than NAME_STATUS_ACTIVE as not-found.
+              type: string
+              enum:
+                - NAME_STATUS_UNSPECIFIED
+                - NAME_STATUS_ACTIVE
+                - NAME_STATUS_SUSPENDED
+                - NAME_STATUS_REVOKED
+                - NAME_STATUS_TOMBSTONED
+              default: NAME_STATUS_UNSPECIFIED
+            verified_by:
+              type: string
+              description: >-
+                verified_by is the DID or address of the registrar/oracle that
+                attested
+
+                this record, if any.
+            evidence_hash:
+              type: string
+              description: >-
+                evidence_hash is an optional content hash of off-chain
+                attestation
+
+                evidence (e.g. a signed JWT or VC).
+            source:
+              type: string
+              description: >-
+                source is a free-form tag describing where the verification came
+                from
+
+                (e.g. "workos", "ussd", "import", "manual").
+            created_at:
+              type: string
+              format: int64
+              description: created_at is the unix timestamp the record was first written.
+            updated_at:
+              type: string
+              format: int64
+              description: updated_at is the unix timestamp of the last write.
+          description: >-
+            NameRecord is a registered name bound to a DID. The uniqueness key
+            for a
+
+            NameRecord is (namespace, normalized_name).
+      pagination:
+        type: object
+        properties:
+          next_key:
+            type: string
+            format: byte
+            description: |-
+              next_key is the key to be passed to PageRequest.key to
+              query the next page most efficiently. It will be empty if
+              there are no more results.
+          total:
+            type: string
+            format: uint64
+            title: >-
+              total is total number of results available if
+              PageRequest.count_total
+
+              was set, its value is undefined otherwise
+        description: |-
+          PageResponse is to be embedded in gRPC response messages where the
+          corresponding request message has used PageRequest.
+
+           message SomeResponse {
+                   repeated Bar results = 1;
+                   PageResponse page = 2;
+           }
+  ixo.names.v1beta1.QueryNamespaceResponse:
+    type: object
+    properties:
+      namespace:
+        type: object
+        properties:
+          name:
+            type: string
+            description: >-
+              name is the namespace identifier and the uniqueness scope for
+              names
+
+              registered under it. Lowercase ASCII recommended.
+          description:
+            type: string
+            description: description is a human-readable summary of the namespace.
+          registrar_accounts:
+            type: array
+            items:
+              type: string
+            description: >-
+              registrar_accounts is the list of bech32 account addresses
+              authorised to
+
+              register or moderate names in this namespace on behalf of users.
+          allow_self_register:
+            type: boolean
+            description: >-
+              allow_self_register: when true, users can register their own names
+              by
+
+              signing MsgRegisterName. When false, only registrars can register.
+          allow_registrar_override:
+            type: boolean
+            description: >-
+              allow_registrar_override: when true, registrars can update or
+              transfer
+
+              names regardless of the current owner (used for moderation or
+              assisted
+
+              flows). When false, only the owning DID can transfer/update.
+          min_length:
+            type: integer
+            format: int64
+            description: min_length is the minimum allowed length of the normalized name.
+          max_length:
+            type: integer
+            format: int64
+            description: >-
+              max_length is the maximum allowed length of the normalized name.
+              Must be
+
+              greater than zero.
+          regex:
+            type: string
+            description: >-
+              regex is an additional ASCII-only character pattern that the
+              normalized
+
+              name must match. Empty string means no extra check on top of the
+              default.
+          allow_expiry:
+            type: boolean
+            description: >-
+              allow_expiry: when true, NameRecords in this namespace may have a
+              non-zero
+
+              valid_until. Reserved for a future renewal flow.
+        description: |-
+          Namespace defines a governed bucket of names (e.g. "yoid", "twitter").
+          Created and updated only via governance.
+  ixo.names.v1beta1.QueryNamespacesResponse:
+    type: object
+    properties:
+      namespaces:
+        type: array
+        items:
+          type: object
+          properties:
+            name:
+              type: string
+              description: >-
+                name is the namespace identifier and the uniqueness scope for
+                names
+
+                registered under it. Lowercase ASCII recommended.
+            description:
+              type: string
+              description: description is a human-readable summary of the namespace.
+            registrar_accounts:
+              type: array
+              items:
+                type: string
+              description: >-
+                registrar_accounts is the list of bech32 account addresses
+                authorised to
+
+                register or moderate names in this namespace on behalf of users.
+            allow_self_register:
+              type: boolean
+              description: >-
+                allow_self_register: when true, users can register their own
+                names by
+
+                signing MsgRegisterName. When false, only registrars can
+                register.
+            allow_registrar_override:
+              type: boolean
+              description: >-
+                allow_registrar_override: when true, registrars can update or
+                transfer
+
+                names regardless of the current owner (used for moderation or
+                assisted
+
+                flows). When false, only the owning DID can transfer/update.
+            min_length:
+              type: integer
+              format: int64
+              description: min_length is the minimum allowed length of the normalized name.
+            max_length:
+              type: integer
+              format: int64
+              description: >-
+                max_length is the maximum allowed length of the normalized name.
+                Must be
+
+                greater than zero.
+            regex:
+              type: string
+              description: >-
+                regex is an additional ASCII-only character pattern that the
+                normalized
+
+                name must match. Empty string means no extra check on top of the
+                default.
+            allow_expiry:
+              type: boolean
+              description: >-
+                allow_expiry: when true, NameRecords in this namespace may have
+                a non-zero
+
+                valid_until. Reserved for a future renewal flow.
+          description: >-
+            Namespace defines a governed bucket of names (e.g. "yoid",
+            "twitter").
+
+            Created and updated only via governance.
+      pagination:
+        type: object
+        properties:
+          next_key:
+            type: string
+            format: byte
+            description: |-
+              next_key is the key to be passed to PageRequest.key to
+              query the next page most efficiently. It will be empty if
+              there are no more results.
+          total:
+            type: string
+            format: uint64
+            title: >-
+              total is total number of results available if
+              PageRequest.count_total
+
+              was set, its value is undefined otherwise
+        description: |-
+          PageResponse is to be embedded in gRPC response messages where the
+          corresponding request message has used PageRequest.
+
+           message SomeResponse {
+                   repeated Bar results = 1;
+                   PageResponse page = 2;
+           }
+  ixo.names.v1beta1.QueryResolveNameResponse:
+    type: object
+    properties:
+      record:
+        type: object
+        properties:
+          namespace:
+            type: string
+            description: namespace is the Namespace.name this record belongs to.
+          normalized_name:
+            type: string
+            description: >-
+              normalized_name is the canonical form used for uniqueness
+              (trimmed,
+
+              lowercased ASCII).
+          display_name:
+            type: string
+            description: >-
+              display_name is the original name as supplied by the registrant,
+              preserving
+
+              case for presentation.
+          owner_did:
+            type: string
+            description: >-
+              owner_did is the DID that controls this name. Resolution returns
+              this DID.
+          verified:
+            type: boolean
+            description: >-
+              verified is true if this name was attested to by a
+              registrar/oracle (e.g.
+
+              proof of an off-chain identity such as Twitter or KYC).
+          valid_until:
+            type: string
+            format: int64
+            description: >-
+              valid_until is a unix timestamp; 0 means no expiry. Reserved for
+              future
+
+              renewal flow.
+          status:
+            description: >-
+              status is the lifecycle state of the record. Resolution should
+              treat
+
+              anything other than NAME_STATUS_ACTIVE as not-found.
+            type: string
+            enum:
+              - NAME_STATUS_UNSPECIFIED
+              - NAME_STATUS_ACTIVE
+              - NAME_STATUS_SUSPENDED
+              - NAME_STATUS_REVOKED
+              - NAME_STATUS_TOMBSTONED
+            default: NAME_STATUS_UNSPECIFIED
+          verified_by:
+            type: string
+            description: >-
+              verified_by is the DID or address of the registrar/oracle that
+              attested
+
+              this record, if any.
+          evidence_hash:
+            type: string
+            description: |-
+              evidence_hash is an optional content hash of off-chain attestation
+              evidence (e.g. a signed JWT or VC).
+          source:
+            type: string
+            description: >-
+              source is a free-form tag describing where the verification came
+              from
+
+              (e.g. "workos", "ussd", "import", "manual").
+          created_at:
+            type: string
+            format: int64
+            description: created_at is the unix timestamp the record was first written.
+          updated_at:
+            type: string
+            format: int64
+            description: updated_at is the unix timestamp of the last write.
+        description: >-
+          NameRecord is a registered name bound to a DID. The uniqueness key for
+          a
+
+          NameRecord is (namespace, normalized_name).
   ixo.smartaccount.v1beta1.AccountAuthenticator:
     type: object
     properties:

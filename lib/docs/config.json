@@ -257,6 +257,9 @@
       }
     },
     {
+      "url": "./tmp-swagger-gen/ixo/names/v1beta1/query.swagger.json"
+    },
+    {
       "url": "./tmp-swagger-gen/ixo/smartaccount/v1beta1/query.swagger.json",
       "operationIds": {
         "rename": {
